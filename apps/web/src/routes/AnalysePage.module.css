@@ -1,0 +1,103 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  height: 100%;
+}
+
+.stage {
+  padding: 10px 12px;
+  overflow: auto;
+}
+
+.video {
+  width: 100%;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.right {
+  background: var(--rail-bg);
+  border-left: 1px solid var(--line);
+  padding: 8px;
+  overflow: auto;
+}
+
+.tiles {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tile {
+  flex: 1;
+  text-align: left;
+  background: var(--panel);
+}
+
+.tileOn {
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.code {
+  text-align: left;
+  min-height: 52px;
+  border-left-width: 6px;
+}
+
+.attacking {
+  border-left-color: var(--cat-attack);
+}
+
+.defending {
+  border-left-color: var(--cat-defend);
+}
+
+.other {
+  border-left-color: var(--cat-other);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  width: min(920px, 95vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 18px;
+}
+
+.chips span {
+  display: inline-block;
+  margin: 2px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.chipOn {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.recording {
+  margin-top: 8px;
+  border-left: 6px solid #dc2626;
+  background: #0a0a0a;
+  padding: 8px 12px;
+}

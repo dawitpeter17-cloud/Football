@@ -1,0 +1,13 @@
+services:
+  postgres:
+    ports: []
+  redis:
+    ports: []
+  minio:
+    ports: []
+  api:
+    environment:
+      NODE_ENV: production
+  web:
+    ports:
+      - "80:80"

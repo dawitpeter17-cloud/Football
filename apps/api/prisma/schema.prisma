@@ -1,0 +1,346 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  analyst
+  coach
+  viewer
+}
+
+enum Plan {
+  basic
+  pro
+  elite
+}
+
+enum VideoStatus {
+  pending
+  uploaded
+  probing
+  ready
+  failed
+}
+
+enum JobStatus {
+  queued
+  running
+  succeeded
+  failed
+  not_configured
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  plan      Plan     @default(elite)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members   Membership[]
+  projects  Project[]
+  templates Template[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  memberships  Membership[]
+  refreshTokens RefreshToken[]
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  role           Role
+  userId         String
+  organisationId String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organisationId])
+  @@index([organisationId])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  tokenHash String
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  organisationId String
+  name           String
+  competition    String   @default("")
+  date           String   @default("")
+  venue          String   @default("")
+  score          String   @default("")
+  kickoff        String   @default("")
+  period         String   @default("Full match")
+  team1Name      String   @default("Team 1")
+  team2Name      String   @default("Team 2")
+  formation1     String   @default("")
+  formation2     String   @default("")
+  duration       Float    @default(600)
+  preRoll        Float    @default(6)
+  postRoll       Float    @default(8)
+  pitch          Json
+  reportData     Json?
+  reportNotes    String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  videos         VideoAsset[]
+  teams          Team[]
+  players        Player[]
+  codeButtons    CodeButton[]
+  tags           Tag[]
+  playlists      Playlist[]
+  drawings       Drawing[]
+  tracks         Track[]
+  calibrations   Calibration[]
+  unitSnapshots  UnitSnapshot[]
+  chatSessions   ChatSession[]
+  aiJobs         AiJob[]
+  exportJobs     ExportJob[]
+  shareLinks     ShareLink[]
+
+  @@index([organisationId, updatedAt])
+}
+
+model VideoAsset {
+  id         String      @id @default(cuid())
+  projectId  String
+  storageKey String
+  duration   Float?
+  fps        Float?
+  width      Int?
+  height     Int?
+  status     VideoStatus @default(pending)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model Team {
+  id        String  @id @default(cuid())
+  projectId String
+  side      String
+  name      String
+  formation String  @default("")
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  players   Player[]
+
+  @@unique([projectId, side])
+}
+
+model Player {
+  id        String  @id @default(cuid())
+  projectId String
+  teamId    String?
+  name      String
+  number    Int
+  position  String  @default("")
+  photoKey  String?
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  team      Team?   @relation(fields: [teamId], references: [id])
+  tags      TagPlayer[]
+  tracks    Track[]
+
+  @@index([projectId])
+}
+
+model Template {
+  id             String       @id @default(cuid())
+  organisationId String
+  name           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  codeButtons    CodeButton[]
+}
+
+model CodeButton {
+  id            String    @id @default(cuid())
+  projectId     String?
+  templateId    String?
+  name          String
+  hotkey        String    @default("")
+  color         String    @default("#00c853")
+  category      String    @default("other")
+  preRoll       Float?
+  postRoll      Float?
+  recordingMode Boolean   @default(false)
+  visible       Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  project       Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  template      Template? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  tags          Tag[]
+
+  @@index([projectId, sortOrder])
+}
+
+model Tag {
+  id             String   @id @default(cuid())
+  projectId      String
+  codeButtonId   String?
+  type           String
+  team           String
+  rating         String   @default("")
+  start          Float
+  end            Float
+  note           String   @default("")
+  generalLabels  String[]
+  actionLabels   String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  codeButton     CodeButton? @relation(fields: [codeButtonId], references: [id])
+  players        TagPlayer[]
+  playlistItems  PlaylistItem[]
+
+  @@index([projectId, start])
+  @@index([projectId, type])
+}
+
+model TagPlayer {
+  tagId    String
+  playerId String
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([tagId, playerId])
+}
+
+model Playlist {
+  id        String         @id @default(cuid())
+  projectId String
+  name      String
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items     PlaylistItem[]
+}
+
+model PlaylistItem {
+  id         String   @id @default(cuid())
+  playlistId String
+  tagId      String
+  sortOrder  Int
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@index([playlistId, sortOrder])
+}
+
+model Drawing {
+  id        String  @id @default(cuid())
+  projectId String
+  type      String
+  geometry  Json
+  style     Json
+  time      Float
+  duration  Float
+  keyframes Json
+  zOrder    Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, time])
+}
+
+model Track {
+  id        String  @id @default(cuid())
+  projectId String
+  playerId  String?
+  name      String
+  color     String
+  keyframes Json
+  effects   Json
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  player    Player? @relation(fields: [playerId], references: [id])
+}
+
+model Calibration {
+  id          String  @id @default(cuid())
+  projectId   String
+  type        String
+  points      Json
+  profileName String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model UnitSnapshot {
+  id        String  @id @default(cuid())
+  projectId String
+  timestamp Float
+  note      String  @default("")
+  payload   Json
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  projectId String
+  createdAt DateTime      @default(now())
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id               String      @id @default(cuid())
+  sessionId        String
+  role             String
+  content          String
+  citedTimestamps  Float[]
+  createdAt        DateTime    @default(now())
+  session          ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model AiJob {
+  id        String    @id @default(cuid())
+  projectId String
+  type      String
+  status    JobStatus @default(queued)
+  progress  Int       @default(0)
+  input     Json
+  output    Json?
+  error     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ExportJob {
+  id        String    @id @default(cuid())
+  projectId String
+  type      String
+  status    JobStatus @default(queued)
+  outputKey String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ShareLink {
+  id        String    @id @default(cuid())
+  projectId String
+  token     String    @unique
+  scope     String
+  expiresAt DateTime?
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,46 @@
+.screen {
+  padding: 22px 26px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+  margin: 14px 0 26px;
+}
+
+.tile {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 22px 18px;
+  text-align: left;
+  min-height: 128px;
+}
+
+.tile b {
+  display: block;
+  font-size: 17px;
+  margin-top: 10px;
+}
+
+.help {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.footer {
+  margin-top: 24px;
+  color: var(--muted);
+}
